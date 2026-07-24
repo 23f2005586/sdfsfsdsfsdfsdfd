@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register page </title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
@@ -18,11 +19,13 @@
         <input type="email" id="email" name="email" required><br><br>
         <label for="role">Role:</label>
         <select id="role" name="role" required>
-            <option value="tracker">Tracker</option>
+            <option value="trekker">Trekker</option>
             <option value="trek_staff">Trek Staff</option>
         </select><br><br>
         <input type="submit" value="Register">
     </form>
+    
+    <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
 
 </body>
 

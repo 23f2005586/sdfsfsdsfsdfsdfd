@@ -12,6 +12,7 @@ class User(db.Model):
     bookings = db.relationship("Booking", backref="user")
     staff_profile = db.relationship("StaffProfile", backref="user", uselist=False)
     is_approved = db.Column(db.Boolean, default=False)
+    is_blacklisted = db.Column(db.Boolean, default=False)
 
     def set_password(self, password):
         self.password = generate_password_hash(password)
