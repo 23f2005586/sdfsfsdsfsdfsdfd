@@ -3,142 +3,144 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trekker - Explore Nature. Track Your Journey.</title>
+<title>Trekker - Explore Nature</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 <style>
-  
-  
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{
-    font-family: Arial, sans-serif;
-    color:var(--ink);
-    background:var(--cream);
-  }
-  img{display:block;max-width:100%;}
-  a{text-decoration:none;color:inherit;}
-  ul{list-style:none;}
 
-  /* NAVBAR */
-  .navbar{
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+}
+
+a{
+    text-decoration:none;
+}
+
+.navbar{
     display:flex;
-    align-items:center;
     justify-content:space-between;
-    padding:16px 48px;
-    background:var(--green-deep);
+    align-items:center;
+    padding:18px 60px;
+    background:#1E40AF;
+}
+
+.brand{
     color:white;
-    background-color:green
-  }
-  .brand{
+    font-size:28px;
+    font-weight:bold;
     display:flex;
     align-items:center;
-    gap:8px;
-    font-weight:700;
-    font-size:20px;
-    letter-spacing:0.3px;
-  }
-  .brand .icon{
-    width:22px;height:22px;
-    display:inline-flex;align-items:center;justify-content:center;
-    color:var(--green-accent);
-    font-size:18px;
-  }
-  .navbar ul{
+    gap:10px;
+}
+
+.brand i{
+    font-size:28px;
+}
+
+.nav-actions{
     display:flex;
-    gap:32px;
-    font-size:14px;
-    font-weight:500;
-  }
-  .navbar ul li a{
-    opacity:0.88;
-  }
-  .nav-actions{
-    display:flex;
-    align-items:center;
-    gap:14px;
-  }
-  .btn{
-    display:inline-block;
-    font-size:13px;
-    font-weight:600;
-    padding:9px 18px;
+    gap:15px;
+}
+
+.btn{
+    padding:10px 22px;
     border-radius:6px;
-    cursor:pointer;
-    border:none;
-  }
-  .btn-login{
-    background:transparent;
-    color:white;
-    border:1px solid whitesmoke;
-  }
-  .btn-signup{
-    background:var(--green-bright);
-    color:white;
-    display:flex;
-    align-items:center;
-    gap:6px;
-  }
+    font-weight:bold;
+}
 
-  /* HERO */
-  .hero{
-    min-height:560px;
+.btn-login{
+    color:white;
+    border:1px solid white;
+}
+
+.btn-signup{
+    background:white;
+    color:#1E40AF;
+}
+
+.hero{
+    min-height:90vh;
     display:flex;
     align-items:center;
-    padding:0 64px;
+    padding-left:70px;
+
     background:
-      linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.05) 100%),
-      url("https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
-  }
-  .hero-content{
-    max-width:560px;
-    color:white;
-  }
-  .hero-content h1{
-    font-size:48px;
-    line-height:1.2;
-    font-weight:800;
-    margin-bottom:20px;
-  }
-  .hero-content p{
-    font-size:16px;
-    line-height:1.6;
-    color:whitesmoke;
-  }
+    linear-gradient(
+        rgba(0,0,0,0.30),
+        rgba(0,0,0,0.15)
+    ),
+    url("https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?auto=compress&cs=tinysrgb&w=1920");
 
-  /* SECTIONS */
-  section{
-    padding:64px 48px;
-  }
-  .btn-signup{border:1px solid white;}
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+.hero-content{
+    color:white;
+}
+
+.hero-content h1{
+    font-size:60px;
+    margin-bottom:20px;
+}
+
+.hero-content p{
+    font-size:20px;
+    line-height:1.6;
+}
 
 </style>
+
 </head>
+
 <body>
 
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="brand"><span class="icon">▲</span> Trekker</div>
-    <ul>
-      <li><a href="#">Home</a></li>
-      <li><a href="#">Treks</a></li>
-      <li><a href="#">Map</a></li>
-      <li><a href="#">Journal</a></li>
-      <li><a href="#">About Us</a></li>
-      <li><a href="#">Contact</a></li>
-    </ul>
-    <div class="nav-actions">
-      <a href="/login" class="btn btn-login">Login</a>
-      <a href="/register" class="btn btn-signup">Sign Up</a>
-  </nav>
+<nav class="navbar">
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-content">
-      <h1>Explore Nature.<br>Track Your Journey.</h1>
-      <p>Trekker helps you discover amazing places, track your treks<br>and keep beautiful memories.</p>
+    <div class="brand">
+        <i class="bi bi-compass-fill"></i>
+        Treeking App
     </div>
-  </section>
 
+    <div class="nav-actions">
 
+        <a href="/login" class="btn btn-login">
+            Login
+        </a>
 
+        <a href="/register" class="btn btn-signup">
+            Sign Up
+        </a>
+
+    </div>
+
+</nav>
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h1>
+            Explore Nature.<br>
+            Track Your Journey.
+        </h1>
+
+        <p>
+            Trekker helps you discover amazing places,
+            track your treks and keep beautiful memories.
+        </p>
+
+    </div>
+
+</section>
 
 </body>
 </html>

@@ -1,0 +1,122 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+
+<h1>{{ "Edit Trek" if trek else "Add Trek" }}</h1>
+
+<form method="POST">
+
+    <label>Trek Name</label><br>
+    <input
+        type="text"
+        name="trek_name"
+        value="{{ trek.trek_name if trek else '' }}"
+        required>
+
+    <br><br>
+
+    <label>Difficulty</label><br>
+
+    <select name="difficulty" required>
+        <option value="Easy"
+            {% if trek and trek.difficulty == "Easy" %}selected{% endif %}>
+            Easy
+        </option>
+
+        <option value="Moderate"
+            {% if trek and trek.difficulty == "Moderate" %}selected{% endif %}>
+            Moderate
+        </option>
+
+        <option value="Hard"
+            {% if trek and trek.difficulty == "Hard" %}selected{% endif %}>
+            Hard
+        </option>
+    </select>
+
+    <br><br>
+
+    <label>Duration (Days)</label><br>
+    <input
+        type="number"
+        name="duration_days"
+        value="{{ trek.duration_days if trek else '' }}"
+        required>
+
+    <br><br>
+
+    <label>Available Slots</label><br>
+    <input
+        type="number"
+        name="available_slots"
+        value="{{ trek.available_slots if trek else '' }}"
+        required>
+
+    <br><br>
+
+    <label>Status</label><br>
+
+    <select name="status" required>
+
+        <option value="upcoming"
+            {% if trek and trek.status == "upcoming" %}selected{% endif %}>
+            Upcoming
+        </option>
+
+        <option value="ongoing"
+            {% if trek and trek.status == "ongoing" %}selected{% endif %}>
+            Ongoing
+        </option>
+
+        <option value="completed"
+            {% if trek and trek.status == "completed" %}selected{% endif %}>
+            Completed
+        </option>
+
+    </select>
+
+    <br><br>
+
+    <label>Start Date</label><br>
+    <input
+        type="date"
+        name="start_date"
+        value="{{ trek.start_date if trek else '' }}">
+
+    <br><br>
+
+    <label>End Date</label><br>
+    <input
+        type="date"
+        name="end_date"
+        value="{{ trek.end_date if trek else '' }}">
+
+    <br><br>
+
+    <label>Staff</label><br>
+
+   <select name="staff_id">
+    <option value="">Not Assigned</option>
+    {% for staff in staffs %}
+    <option value="{{ staff.id }}"
+        {% if assigned_staff_id and assigned_staff_id == staff.id %} selected {% endif %}>
+        {{ staff.username }}
+    </option>
+     {% endfor %}
+   </select>
+
+   <br><br>
+
+    <button type="submit">
+        {{ "Update Trek" if trek else "Save Trek" }}
+    </button>
+
+    <a href="{{ url_for('manage_treks') }}">
+        <button type="button">
+            Cancel
+        </button>
+    </a>
+
+</form>
+
+{% endblock %}

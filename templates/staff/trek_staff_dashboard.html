@@ -1,0 +1,65 @@
+{% extends "staff/base.html" %}
+
+{% block content %}
+
+<h1>My Dashboard</h1>
+
+<div class="card">
+    <h3>Assigned Trek</h3>
+    <h2>
+        {% if assigned_trek %}
+            1
+        {% else %}
+            0
+        {% endif %}
+    </h2>
+</div>
+
+<div class="card">
+    <h3>Total Participants</h3>
+    <h2>{{ total_participants }}</h2>
+</div>
+
+<div class="card">
+    <h3>Open Trek</h3>
+    <h2>
+        {% if assigned_trek and assigned_trek.status == "Open" %}
+            1
+        {% else %}
+            0
+        {% endif %}
+    </h2>
+</div>
+
+<h2>My Assigned Trek</h2>
+
+<table>
+    <tr>
+        <th>Trek Name</th>
+        <th>Participants</th>
+        <th>Available Slots</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% if assigned_trek %}
+    <tr>
+        <td>{{ assigned_trek.trek_name }}</td>
+        <td>{{ total_participants }}</td>
+        <td>{{ assigned_trek.available_slots }}</td>
+        <td>{{ assigned_trek.status }}</td>
+        <td>
+            <a href="{{ url_for('manage_trek', trek_id=assigned_trek.id) }}"
+               class="btn btn_manage">
+                Manage
+            </a>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="5">No trek has been assigned yet.</td>
+    </tr>
+    {% endif %}
+</table>
+
+{% endblock %}

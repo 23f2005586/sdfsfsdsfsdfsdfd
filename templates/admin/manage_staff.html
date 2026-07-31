@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+
+<h1>Manage Staff</h1>
+
+<table>
+
+<tr>
+    <th>ID</th>
+    <th>Username</th>
+    <th>Email</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{% for person in staff %}
+
+<tr>
+
+    <td>{{ person.id }}</td>
+    <td>{{ person.username }}</td>
+    <td>{{ person.email }}</td>
+
+    <td>
+
+        {% if person.is_blacklisted %}
+
+            Blacklisted
+
+        {% elif person.is_approved %}
+
+            Approved
+
+        {% else %}
+
+            Pending
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        {% if not person.is_approved and not person.is_blacklisted %}
+
+            <a href="{{ url_for('approve_staff', id=person.id) }}">
+                <button class="btn btn_approve">Approve</button>
+            </a>
+
+            <a href="{{ url_for('blacklist_staff', id=person.id) }}">
+                <button class="btn btn_reject">Reject</button>
+            </a>
+
+        {% elif person.is_approved %}
+
+            <a href="{{ url_for('blacklist_staff', id=person.id) }}">
+                <button class="btn btn_blacklist">Blacklist</button>
+            </a>
+
+            <a href="{{ url_for('remove_staff', id=person.id) }}">
+                <button class="btn btn_remove">Remove</button>
+            </a>
+
+        {% elif person.is_blacklisted %}
+
+            <a href="{{ url_for('remove_staff', id=person.id) }}">
+                <button  class="btn btn_remove">Remove</button>
+            </a>
+
+        {% endif %}
+
+    </td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

@@ -25,6 +25,9 @@ def login():
             if user.is_blacklisted:
                 flash("Your account has been blacklisted. Please contact support.", "danger")
                 return redirect(url_for("login"))
+            if user.role=="trek_staff" and not user.is_approved:
+                flash("Your account is pending approval. Please wait for admin approval.", "warning")
+                return redirect(url_for("login"))
 
             session["user_id"] = user.id
             session["username"] = user.username
@@ -45,6 +48,16 @@ def login():
         return redirect(url_for("login"))
 
     return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+
+    session.clear()   
+
+    flash("You have been logged out successfully.", "success")
+
+    return redirect(url_for("index"))
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -98,7 +111,7 @@ def admin_dashboard():
     ).limit(5).all()
 
     return render_template(
-        "admin_dashboard.html",
+        "admin/admin_dashboard.html",
         total_treks=total_treks,
         total_bookings=total_bookings,
         total_users=total_users,
@@ -115,7 +128,18 @@ def manage_treks():
 
     treks = Trek.query.all()
 
-    return render_template("manage_treks.html", treks=treks)
+    trek_staff = {}
+    for trek in treks:
+        trek_staff[trek.id] = "Not Assigned"
+        for booking in trek.bookings:
+            if booking.user.role == "trek_staff":
+                trek_staff[trek.id] = booking.user.username
+
+    return render_template(
+        "admin/manage_treks.html",
+        treks=treks,
+        trek_staff=trek_staff
+    )
 
 
 @app.route("/add_trek", methods=["GET", "POST"])
@@ -130,22 +154,41 @@ def add_trek():
             available_slots=request.form.get("available_slots"),
             status=request.form.get("status"),
             start_date=request.form.get("start_date"),
-            end_date=request.form.get("end_date")
+            end_date=request.form.get("end_date"),
         )
 
         db.session.add(trek)
         db.session.commit()
 
+        staff_id = request.form.get("staff_id")
+        if staff_id:
+            booking = Booking(
+                user_id=staff_id,
+                trek_id=trek.id,
+                booking_date=trek.start_date or "",
+                booking_status="assigned",
+                payment_status="paid"
+            )
+            db.session.add(booking)
+            db.session.commit()
+
         return redirect(url_for("manage_treks"))
 
-    return render_template("trek_form.html")
+    staffs = User.query.filter_by(role="trek_staff", is_approved=True).all()
+
+    return render_template(
+        "admin/trek_form.html",
+        trek=None,
+        staffs=staffs,
+        assigned_staff_id=None
+    )
 
 
 @app.route("/edit_trek/<int:id>", methods=["GET", "POST"])
 def edit_trek(id):
 
     trek = Trek.query.get_or_404(id)
-
+    staffs = User.query.filter_by(role="trek_staff", is_approved=True).all()
 
     if request.method == "POST":
 
@@ -157,13 +200,38 @@ def edit_trek(id):
         trek.start_date = request.form.get("start_date")
         trek.end_date = request.form.get("end_date")
 
-        db.session.commit()
+        # remove old staff booking for this trek
+        old_bookings = Booking.query.filter_by(trek_id=trek.id).all()
+        for booking in old_bookings:
+            if booking.user.role == "trek_staff":
+                db.session.delete(booking)
 
+        staff_id = request.form.get("staff_id")
+        if staff_id:
+            booking = Booking(
+                user_id=staff_id,
+                trek_id=trek.id,
+                booking_date=trek.start_date or "",
+                booking_status="assigned",
+                payment_status="paid"
+            )
+            db.session.add(booking)
+
+        db.session.commit()
         return redirect(url_for("manage_treks"))
 
+    assigned_staff_id = None
+    bookings = Booking.query.filter_by(trek_id=trek.id).all()
+    for booking in bookings:
+        if booking.user.role == "trek_staff":
+            assigned_staff_id = booking.user_id
+            break
+
     return render_template(
-        "trek_form.html",
-        trek=trek
+        "admin/trek_form.html",
+        trek=trek,
+        staffs=staffs,
+        assigned_staff_id=assigned_staff_id
     )
 
 @app.route("/delete_trek/<int:id>")
@@ -194,7 +262,7 @@ def manage_staff():
     staff = User.query.filter_by(role="trek_staff").all()
 
     return render_template(
-        "manage_staff.html",
+        "admin/manage_staff.html",
         staff=staff
     )
 
@@ -230,6 +298,7 @@ def blacklist_staff(id):
     staff = User.query.get_or_404(id)
 
     staff.is_blacklisted = True
+    staff.is_approved= False
 
     db.session.commit()
 
@@ -262,7 +331,7 @@ def manage_users():
     users = User.query.filter_by(role="trekker").all()
 
     return render_template(
-        "manage_users.html",
+        "admin/manage_users.html",
         users=users
     )
 
@@ -294,6 +363,29 @@ def blacklist_user(id):
     return redirect(url_for("manage_users"))
 
 
+@app.route("/booking_history")
+def booking_history():
+    if "user_id" not in session and session.get("role")!="Admin":
+        flash("Access denied" , "danger")
+        return redirect(url_for("login"))
+
+    bookings = Booking.query.all()
+
+    trek_staff = {}
+    for booking in bookings:
+        trek_staff[booking.trek_id] = "Not Assigned"
+        for b in booking.trek.bookings:
+            if b.user.role == "trek_staff":
+                trek_staff[booking.trek_id] = b.user.username
+
+    return render_template(
+        "admin/booking_history.html",
+        bookings=bookings,
+        trek_staff=trek_staff
+    )
+    
+
+
 
 @app.route("/trekker_dashboard")
 def trekker_dashboard():
@@ -302,13 +394,64 @@ def trekker_dashboard():
         return redirect(url_for("login"))
     return render_template("trekker_dashboard.html")
 
-
+##trek_staff routes
 @app.route("/trek_staff_dashboard")
 def trek_staff_dashboard():
+
     if "user_id" not in session or session.get("role") != "trek_staff":
         flash("Access denied", "danger")
         return redirect(url_for("login"))
-    return render_template("trek_staff_dashboard.html")
+
+    booking = Booking.query.filter_by(user_id=session["user_id"]).first()
+
+    assigned_trek = None
+    if booking:
+        assigned_trek = Trek.query.get(booking.trek_id)
+
+    total_participants = 0
+    available_slots = 0
+
+    if assigned_trek:
+        # count trekker bookings only
+        trek_bookings = Booking.query.filter_by(trek_id=assigned_trek.id).all()
+        for b in trek_bookings:
+            if b.user.role == "trekker":
+                total_participants += 1
+        available_slots = assigned_trek.available_slots
+
+    return render_template(
+        "staff/trek_staff_dashboard.html",
+        assigned_trek=assigned_trek,
+        total_participants=total_participants,
+        available_slots=available_slots
+    )
+@app.route("/manage_trek/<int:trek_id>", methods=["GET", "POST"])
+
+def manage_trek(trek_id):
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    if request.method == "POST":
+
+        trek.status = request.form.get("status")
+        trek.available_slots = request.form.get("available_slots")
+
+        db.session.commit()
+
+        flash("Trek updated successfully.", "success")
+        return redirect(url_for("trek_staff_dashboard"))
+
+    return render_template(
+        "staff/manage_trek.html",
+        trek=trek
+    )
+
+
+
+
+
+
+
 
 @app.route("/")
 def index():

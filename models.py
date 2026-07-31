@@ -36,17 +36,15 @@ class Trek(db.Model):
     difficulty = db.Column(db.String(20), nullable=False, default="moderate")
     duration_days = db.Column(db.Integer, nullable=False)
     available_slots = db.Column(db.Integer, nullable=False, default=0)
-    status = db.Column(db.String(20), nullable=False, default="upcoming")
+    status = db.Column(db.String(20), nullable=False, default="Pending")
     start_date = db.Column(db.String(), nullable=True)
     end_date = db.Column(db.String(), nullable=True)
     bookings = db.relationship("Booking", backref="trek")
-    staff = db.relationship("StaffProfile", backref="trek")
 
 
 class StaffProfile(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, unique=True)
-    trek_id = db.Column(db.Integer, db.ForeignKey("trek.id"), nullable=True)
     full_name = db.Column(db.String(), nullable=True)
     phone = db.Column(db.String(), nullable=True)
     bio = db.Column(db.String(), nullable=True)

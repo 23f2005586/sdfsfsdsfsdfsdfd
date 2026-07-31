@@ -1,0 +1,53 @@
+{% extends "staff/base.html" %}
+
+{% block content %}
+
+<h2>Manage Trek</h2>
+
+<form method="POST">
+
+    <label>Status</label>
+
+    <select name="status">
+
+        <option value="Approved"
+            {% if trek.status=="Approved" %}selected{% endif %}>
+            Approved
+        </option>
+
+        <option value="Open"
+            {% if trek.status=="Open" %}selected{% endif %}>
+            Open
+        </option>
+
+        <option value="Closed"
+            {% if trek.status=="Closed" %}selected{% endif %}>
+            Closed
+        </option>
+
+        <option value="Completed"
+            {% if trek.status=="Completed" %}selected{% endif %}>
+            Completed
+        </option>
+
+    </select>
+
+    <br><br>
+
+    <label>Available Slots</label>
+
+    <input
+        type="number"
+        name="available_slots"
+        value="{{ trek.available_slots }}"
+    >
+
+    <br><br>
+
+    <button type="submit">
+        Update Trek
+    </button>
+
+</form>
+
+{% endblock %}
